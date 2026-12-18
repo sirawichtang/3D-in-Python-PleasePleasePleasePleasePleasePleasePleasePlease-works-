@@ -1,0 +1,31 @@
+{
+  "Sectors": [
+    {
+      "Name": "Sector-1",
+      "Walls": [
+        {
+          "Name": "Wall-1",
+          "StartPos": [-100, -100],
+          "EndPos": [100, -100]
+        },
+        {
+          "Name": "Wall-2",
+          "StartPos": [100, -100],
+          "EndPos": [100, 100]
+        },
+        {
+          "Name": "Wall-3",
+          "StartPos": [100, 100],
+          "EndPos": [-100, 100]
+        },
+        {
+          "Name": "Wall-4",
+          "StartPos": [-100, 100],
+          "EndPos": [-100, -100]
+        }
+      ],
+      "Floor": 100,
+      "Roof": 100
+    }
+  ]
+}
