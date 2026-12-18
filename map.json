@@ -22,6 +22,11 @@
           "Name": "Wall-4",
           "StartPos": [-100, 100],
           "EndPos": [-100, -100]
+        },
+        {
+          "Name": "Wall-5",
+          "StartPos": [-100, -100],
+          "EndPos": [-150, -150]
         }
       ],
       "Floor": 100,

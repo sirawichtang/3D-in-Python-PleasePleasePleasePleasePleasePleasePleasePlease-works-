@@ -4,9 +4,12 @@ import system
 import rendering
 import time
 import player
+import mapConstructor
 
 def main():
     quitting = False
+
+    map = mapConstructor.makeMap()
 
     while not quitting:
         # start of frame time
@@ -15,7 +18,8 @@ def main():
         # game system
         system.screen.fill("Black")
         player.playerMovement()
-        rendering.renderMap()
+        # rendering.renderMap()
+        rendering.renderEquation(map)
         pygame.display.flip()
 
         system.dt = time.time() - startTime # set delta time
