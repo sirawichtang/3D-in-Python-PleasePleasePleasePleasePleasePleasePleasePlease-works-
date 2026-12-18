@@ -2,13 +2,14 @@ import pygame
 import system
 import json
 import config
+import player
 
 def render(base):
     center = pygame.Vector2(config.width / 2, config.height / 2)
-    camRelative = (base - config.CamOffsets) * config.CamZoom
+    mapRelative = (base - config.mapOffsets) * config.mapZoom
     return pygame.Vector2(
-        center.x + camRelative.x,
-        center.y - camRelative.y,
+        center.x + mapRelative.x,
+        center.y - mapRelative.y,
     )
 
 with open("map.json", "r") as file:
@@ -31,3 +32,6 @@ def renderMap():
 
             # Draw line between nodes
             pygame.draw.line(system.screen, "red", render(start), render(end))
+
+            # Player
+            pygame.draw.circle(system.screen, "blue", render(player.playerPos), 5)

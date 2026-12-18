@@ -8,6 +8,8 @@ width = system.screen.get_width()
 height = system.screen.get_height()
 
 # Camera setting
-CamSensitivity = 1
-CamZoom = 1
-CamOffsets = pygame.Vector2(0, 0)
+mapZoom = 1
+mapOffsets = pygame.Vector2(0, 0)
+
+# Player setting
+moveSpeed = 100
