@@ -1,5 +1,5 @@
 import pygame
-screen = pygame.display.set_mode((1600, 900))
+screen = pygame.display.set_mode((1600, 900), pygame.RESIZABLE)
 
 dt = None
 

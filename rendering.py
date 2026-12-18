@@ -6,6 +6,9 @@ import json
 import config
 import player
 
+rayCount = 1000
+fov = 90
+
 def render(base):
     center = pygame.Vector2(config.width / 2, config.height / 2)
     mapRelative = (base - config.mapOffsets) * config.mapZoom
@@ -38,24 +41,42 @@ def renderMap():
             # Player
             pygame.draw.circle(system.screen, "blue", render(player.playerPos), 5)
 
-def renderWorld(map):
+def raycast(wall, origin, rayDirection):
     tolerance = 1e-9 # for floating point issue
-    for rayAngleDeg in range(0, 90):
-            leastDistance = 10000 # max ray distance
+    denom = wall.a * rayDirection.x + wall.b * rayDirection.y
+    if abs(denom) < tolerance:
+        return None # parallel
+    d = (wall.k - wall.a * origin.x - wall.b * origin.y) / denom
+    if d < 0:
+        return None # behind the ray origin
+    x = origin.x + rayDirection.x * d
+    y = origin.y + rayDirection.y * d
+    if (wall.rangex[0] - tolerance <= x <= wall.rangex[1] + tolerance and
+        wall.rangey[0] - tolerance <= y <= wall.rangey[1] + tolerance):
+        return d
+    return None
+
+def renderWorld(map):
+    print(player.playerAngleDeg)
+
+    for rays in range(0, rayCount):
+            maxDistance = 10000# max ray distance
+            leastDistance = maxDistance
+
+            rayAngleDeg = rays / (rayCount / fov)
+            rayAngleRadian = math.radians((player.playerAngleDeg + rayAngleDeg - (fov / 2)))
+            rayDirection = pygame.Vector2(math.cos(rayAngleRadian), math.sin(rayAngleRadian))
+
             for sector in map:
                 for wall in sector.wall:
-                    rayAngleRadian = math.radians((player.playerAngleDeg + rayAngleDeg - 45))
-                    rayDirection = pygame.Vector2(math.cos(rayAngleRadian), math.sin(rayAngleRadian))
-                    denom = wall.a * rayDirection.x + wall.b * rayDirection.y
-                    if abs(denom) < tolerance:
-                        continue # parallel
-                    d = (wall.k - wall.a * player.playerPos.x - wall.b * player.playerPos.y) / denom
-                    if d < 0:
-                        continue # behind the ray origin
-                    x = player.playerPos.x + rayDirection.x * d
-                    y = player.playerPos.y + rayDirection.y * d
-                    if (wall.rangex[0] - tolerance <= x <= wall.rangex[1] + tolerance and
-                        wall.rangey[0] - tolerance <= y <= wall.rangey[1] + tolerance):
-                        if d < leastDistance: leastDistance = d
+                    Distance = raycast(wall, player.playerPos, rayDirection)
+                    if Distance == None: continue
+                    if Distance < leastDistance: leastDistance = Distance
                 
-            pygame.draw.line(system.screen, "yellow", render(player.playerPos), render(player.playerPos + (rayDirection * leastDistance)))
+            # pygame.draw.line(system.screen, "yellow", render(player.playerPos), render(player.playerPos + (rayDirection * leastDistance)))
+
+            
+            # idk anymore
+            if leastDistance == maxDistance : continue
+            thing = system.screen.get_width() / fov
+            pygame.draw.line(system.screen, "white", pygame.Vector2(system.screen.get_width() - (rayAngleDeg * thing), 450 - 40000/leastDistance), pygame.Vector2(system.screen.get_width() - (rayAngleDeg * thing), 450 + 40000/leastDistance))

@@ -26,6 +26,8 @@ def playerMovement():
         playerPos += moveDirection(playerAngleRad + (math.pi * 3 / 2)) * config.moveSpeed * system.dt
 
     if keys[pygame.K_RIGHT]:
-        playerAngleDeg -= config.turnSpeed
+        playerAngleDeg -= config.turnSpeed * system.dt
+        if playerAngleDeg <-180: playerAngleDeg = 180
     if keys[pygame.K_LEFT]:
-        playerAngleDeg += config.turnSpeed
+        playerAngleDeg += config.turnSpeed * system.dt
+        if playerAngleDeg > 180: playerAngleDeg = -180

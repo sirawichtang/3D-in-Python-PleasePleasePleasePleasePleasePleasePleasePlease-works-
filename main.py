@@ -18,9 +18,8 @@ def main():
         # game system
         system.screen.fill("Black")
         player.playerMovement()
-        rendering.renderMap()
+        # rendering.renderMap()
         rendering.renderWorld(map)
-        # rendering.renderEquation(map)
         pygame.display.flip()
 
         system.dt = time.time() - startTime # set delta time

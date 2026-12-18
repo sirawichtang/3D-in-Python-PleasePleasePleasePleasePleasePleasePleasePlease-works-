@@ -13,4 +13,4 @@ mapOffsets = pygame.Vector2(0, 0)
 
 # Player setting
 moveSpeed = 100
-turnSpeed = 0.5
+turnSpeed = 30
