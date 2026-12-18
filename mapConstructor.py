@@ -11,12 +11,12 @@ class sectorClass:
         self.roof = roof
 
 class wallClass:
-    def __init__(self, m, b, rangex, rangey, verticalExeption):
-        self.m = m
+    def __init__(self, a, b, k,  rangex, rangey):
+        self.a = a
         self.b = b
+        self.k = k
         self.rangex = rangex
         self.rangey = rangey
-        self.verticalExeption = verticalExeption # for case where m is infinity
 
 # construct a map using nodes to form a line equation
 def makeMap():
@@ -28,14 +28,12 @@ def makeMap():
                 start = pygame.Vector2(wall["StartPos"][0], wall["StartPos"][1])
                 end = pygame.Vector2(wall["EndPos"][0], wall["EndPos"][1])
 
-                dx = (end.x - start.x)
-                if dx != 0:
-                    m = (end.y - start.y) / dx
-                    b = end.y - (m * end.x)
-
-                    wallArray.append(wallClass(m, b, [start.x,end.x] if start.x < end.x else [end.x, start.x], [start.y,end.y] if start.y < end.y else [end.y, start.y], False))
-                else:
-                    wallArray.append(wallClass(None, None, [start.x,end.x] if start.x < end.x else [end.x, start.x], [start.y,end.y] if start.y < end.y else [end.y, start.y], True))
+                a = end.y - start.y
+                b = start.x - end.x
+                k = a * start.x + b * start.y
+                wallArray.append(wallClass(a, b, k, 
+                                            [start.x, end.x] if start.x < end.x else [end.x, start.x],
+                                            [start.y, end.y] if start.y < end.y else [end.y, start.y]))
 
         sectorArray.append(sectorClass(wallArray, sector["Floor"], sector["Roof"]))
 
