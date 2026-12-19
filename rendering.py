@@ -6,11 +6,10 @@ import json
 import config
 import player
 
-rayCount = 1000
 fov = 90
 
 def render(base):
-    center = pygame.Vector2(config.width / 2, config.height / 2)
+    center = pygame.Vector2(system.width / 2, system.height / 2)
     mapRelative = (base - config.mapOffsets) * config.mapZoom
     return pygame.Vector2(
         center.x + mapRelative.x,
@@ -29,10 +28,10 @@ def renderMap():
             # Display the node position
             font = pygame.font.SysFont('Comic Sans MS', 16)
             
-            nodeCordsText = font.render(str(start), False, "White") # This is re drawing over the "end" text position. Slight performance effect, but it should be fine for now
+            nodeCordsText = font.render(str(start), False, "gray") # This is re drawing over the "end" text position. Slight performance effect, but it should be fine for now
             system.screen.blit(nodeCordsText, render(start))
 
-            nodeCordsText = font.render(str(end), False, "White")
+            nodeCordsText = font.render(str(end), False, "gray")
             system.screen.blit(nodeCordsText, render(end))
 
             # Draw line between nodes
@@ -57,26 +56,27 @@ def raycast(wall, origin, rayDirection):
     return None
 
 def renderWorld(map):
-    print(player.playerAngleDeg)
+    for rays in range(0, system.width):
+        maxDistance = 10000# max ray distance
+        leastDistance = maxDistance
 
-    for rays in range(0, rayCount):
-            maxDistance = 10000# max ray distance
-            leastDistance = maxDistance
+        rayAngleDeg = rays / (system.width / fov)
+        rayAngleRadianRelative = math.radians((player.playerAngleDeg + rayAngleDeg - (fov / 2)))
+        rayDirection = pygame.Vector2(math.cos(rayAngleRadianRelative), math.sin(rayAngleRadianRelative))
 
-            rayAngleDeg = rays / (rayCount / fov)
-            rayAngleRadian = math.radians((player.playerAngleDeg + rayAngleDeg - (fov / 2)))
-            rayDirection = pygame.Vector2(math.cos(rayAngleRadian), math.sin(rayAngleRadian))
+        for sector in map:
+            for wall in sector.wall:
+                Distance = raycast(wall, player.playerPos, rayDirection)
+                if Distance == None: continue
+                if Distance < leastDistance: leastDistance = Distance
 
-            for sector in map:
-                for wall in sector.wall:
-                    Distance = raycast(wall, player.playerPos, rayDirection)
-                    if Distance == None: continue
-                    if Distance < leastDistance: leastDistance = Distance
-                
-            # pygame.draw.line(system.screen, "yellow", render(player.playerPos), render(player.playerPos + (rayDirection * leastDistance)))
+        #pygame.draw.line(system.screen, "yellow", render(player.playerPos), render(player.playerPos + (rayDirection * leastDistance)))
 
-            
-            # idk anymore
-            if leastDistance == maxDistance : continue
-            thing = system.screen.get_width() / fov
-            pygame.draw.line(system.screen, "white", pygame.Vector2(system.screen.get_width() - (rayAngleDeg * thing), 450 - 40000/leastDistance), pygame.Vector2(system.screen.get_width() - (rayAngleDeg * thing), 450 + 40000/leastDistance))
+        # idk anymore
+        if leastDistance == maxDistance : continue
+        perpendDistance = leastDistance * math.cos(math.radians(rayAngleDeg - fov / 2))
+
+        pygame.draw.line(system.screen, "white", 
+                        pygame.Vector2(system.width - rays, 450 - 40000 / perpendDistance), 
+                        pygame.Vector2(system.width - rays, 450 + 40000 / perpendDistance)
+                        )
